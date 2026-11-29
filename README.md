@@ -5,7 +5,7 @@ API REST desenvolvida em Python com Django e Django REST Framework (DRF) para co
 
 ## Integrantes do Grupo 07
 * [Gustavo Macedo] - Integrador 
-  [Lian Renata] - Modelagem
-* [Nome do Colega 3] - API
+* [Lian Renata] - Modelagem
+* [Paulo Benicio R Lima Junior] - API
 * [Luiz Felipe] - Qualidade e Testes
 * [Allan Roberto] - Documentação
