@@ -1,0 +1,743 @@
+{
+  "info": {
+    "name": "Grupo 07 - Hotel API - QA",
+    "description": "Execute na ordem, somente em banco local de testes. O ultimo caso e um diagnostico de melhoria, nao requisito explicito de filtro invalido.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "reserva_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Criar reserva",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/reservas/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hospede_nome\": \"Joao Teste QA\",\n  \"numero_quarto\": 105,\n  \"data_entrada\": \"2026-12-10\",\n  \"data_saida\": \"2026-12-15\",\n  \"valor_diaria\": \"150.00\",\n  \"status\": \"reservada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set(\"reserva_id\", pm.response.json().id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Listar",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Detalhar",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"ID correto\", () => pm.expect(String(pm.response.json().id)).to.eql(pm.collectionVariables.get(\"reserva_id\").toString()));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 PUT",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hospede_nome\": \"Joao Teste QA\",\n  \"numero_quarto\": 203,\n  \"data_entrada\": \"2026-12-10\",\n  \"data_saida\": \"2026-12-15\",\n  \"valor_diaria\": \"150.00\",\n  \"status\": \"reservada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 PATCH",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero_quarto\": 204\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Validacao data_saida: 2026-12-09",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/reservas/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hospede_nome\": \"Joao Teste QA\",\n  \"numero_quarto\": 105,\n  \"data_entrada\": \"2026-12-10\",\n  \"data_saida\": \"2026-12-09\",\n  \"valor_diaria\": \"150.00\",\n  \"status\": \"reservada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Validacao data_saida: 2026-12-10",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/reservas/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hospede_nome\": \"Joao Teste QA\",\n  \"numero_quarto\": 105,\n  \"data_entrada\": \"2026-12-10\",\n  \"data_saida\": \"2026-12-10\",\n  \"valor_diaria\": \"150.00\",\n  \"status\": \"reservada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Validacao valor_diaria: -1.00",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/reservas/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hospede_nome\": \"Joao Teste QA\",\n  \"numero_quarto\": 105,\n  \"data_entrada\": \"2026-12-10\",\n  \"data_saida\": \"2026-12-15\",\n  \"valor_diaria\": \"-1.00\",\n  \"status\": \"reservada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Validacao valor_diaria: 0.00",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/reservas/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hospede_nome\": \"Joao Teste QA\",\n  \"numero_quarto\": 105,\n  \"data_entrada\": \"2026-12-10\",\n  \"data_saida\": \"2026-12-15\",\n  \"valor_diaria\": \"0.00\",\n  \"status\": \"reservada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Validacao status: inexistente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/reservas/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hospede_nome\": \"Joao Teste QA\",\n  \"numero_quarto\": 105,\n  \"data_entrada\": \"2026-12-10\",\n  \"data_saida\": \"2026-12-15\",\n  \"valor_diaria\": \"150.00\",\n  \"status\": \"inexistente\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Validacao data_entrada: abc",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/reservas/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hospede_nome\": \"Joao Teste QA\",\n  \"numero_quarto\": 105,\n  \"data_entrada\": \"abc\",\n  \"data_saida\": \"2026-12-15\",\n  \"valor_diaria\": \"150.00\",\n  \"status\": \"reservada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 PATCH datas invalidas",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"data_entrada\": \"2026-12-16\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Filtro status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/?status=reservada"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Somente reservadas\", () => pm.expect(pm.response.json().every(x => x.status === \"reservada\")).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Filtro data",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/?data_entrada=2026-12-10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Data correta\", () => pm.expect(pm.response.json().every(x => x.data_entrada === \"2026-12-10\")).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Filtros combinados",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/?status=reservada&data_entrada=2026-12-10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Resumo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/resumo/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Check-in",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/check_in/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Conferir hospedado",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Hospedado\", () => pm.expect(pm.response.json().status).to.eql(\"hospedado\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Check-in repetido",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/check_in/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Preparar cancelada",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"cancelada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Bloquear check-in cancelada",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/check_in/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Preparar finalizada",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"finalizada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Bloquear check-in finalizada",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/check_in/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 GET check-in nao permitido",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/check_in/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 405\", function () { pm.response.to.have.status(405); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 DELETE listagem nao permitido",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 405\", function () { pm.response.to.have.status(405); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Excluir",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Consultar excluida",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Check-in excluida",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/{{reserva_id}}/check_in/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 Diagnostico filtro data invalida (melhoria sugerida)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/reservas/?data_entrada=abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
