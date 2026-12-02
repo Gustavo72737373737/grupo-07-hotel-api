@@ -63,3 +63,184 @@ API REST desenvolvida em Python com Django e Django REST Framework (DRF) para co
 | `data_saida` | Date | Data de check-out (`AAAA-MM-DD`) |
 | `valor_diaria` | Decimal | Valor da diária do quarto (maior que 0) |
 | `status` | String | Status da reserva (`reservada`, `hospedado`, `finalizada`, `cancelada`) |
+
+## Endpoints da API
+
+### Rotas Principais (CRUD e Ações)
+
+| Verbo | Rota | Descrição | Status de Sucesso |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/reservas/` | Lista todas as reservas (aceita filtros `?status=` e `?data_entrada=`) | `200 OK` |
+| `POST` | `/api/reservas/` | Cadastra uma nova reserva | `201 Created` |
+| `GET` | `/api/reservas/{id}/` | Exibe os detalhes de uma reserva específica | `200 OK` |
+| `PUT` | `/api/reservas/{id}/` | Atualiza todos os dados de uma reserva existente | `200 OK` |
+| `PATCH` | `/api/reservas/{id}/` | Atualiza parcialmente os dados de uma reserva | `200 OK` |
+| `DELETE` | `/api/reservas/{id}/` | Remove uma reserva do sistema | `204 No Content` |
+| `POST` | `/api/reservas/{id}/check_in/` | Realiza o check-in (muda status de `reservada` para `hospedado`) | `200 OK` |
+| `GET` | `/api/reservas/resumo/` | Retorna a contagem total de reservas agrupadas por status | `200 OK` |
+
+---
+
+## Exemplos de Requisição e Resposta (JSON)
+
+### 1. Listar Reservas (`GET /api/reservas/`)
+* **Filtros disponíveis:** `GET /api/reservas/?status=reservada` ou `GET /api/reservas/?data_entrada=2026-12-10`
+* **Resposta (`200 OK`):**
+```json
+[
+  {
+    "id": 1,
+    "hospede_nome": "Joao Silva",
+    "numero_quarto": 105,
+    "data_entrada": "2026-12-10",
+    "data_saida": "2026-12-15",
+    "valor_diaria": "150.00",
+    "status": "reservada"
+  }
+]
+```
+
+### 2. Criar Nova Reserva (`POST /api/reservas/`)
+* **Corpo da Requisição:**
+```json
+{
+  "hospede_nome": "Maria Silva",
+  "numero_quarto": 203,
+  "data_entrada": "2026-12-20",
+  "data_saida": "2026-12-25",
+  "valor_diaria": "320.00",
+  "status": "reservada"
+}
+```
+* **Resposta (`201 Created`):**
+```json
+{
+  "id": 2,
+  "hospede_nome": "Maria Silva",
+  "numero_quarto": 203,
+  "data_entrada": "2026-12-20",
+  "data_saida": "2026-12-25",
+  "valor_diaria": "320.00",
+  "status": "reservada"
+}
+```
+
+### 3. Detalhar Reserva (`GET /api/reservas/2/`)
+* **Resposta (`200 OK`):**
+```json
+{
+  "id": 2,
+  "hospede_nome": "Maria Silva",
+  "numero_quarto": 203,
+  "data_entrada": "2026-12-20",
+  "data_saida": "2026-12-25",
+  "valor_diaria": "320.00",
+  "status": "reservada"
+}
+```
+
+### 4. Substituir Reserva Completa (`PUT /api/reservas/2/`)
+* **Corpo da Requisição:**
+```json
+{
+  "hospede_nome": "Maria Silva Santos",
+  "numero_quarto": 206,
+  "data_entrada": "2026-12-21",
+  "data_saida": "2026-12-26",
+  "valor_diaria": "350.00",
+  "status": "reservada"
+}
+```
+* **Resposta (`200 OK`):**
+```json
+{
+  "id": 2,
+  "hospede_nome": "Maria Silva Santos",
+  "numero_quarto": 206,
+  "data_entrada": "2026-12-21",
+  "data_saida": "2026-12-26",
+  "valor_diaria": "350.00",
+  "status": "reservada"
+}
+```
+
+### 5. Atualizar Parcialmente (`PATCH /api/reservas/2/`)
+* **Corpo da Requisição:**
+```json
+{
+  "numero_quarto": 202
+}
+```
+* **Resposta (`200 OK`):**
+```json
+{
+  "id": 2,
+  "hospede_nome": "Maria Silva Santos",
+  "numero_quarto": 202,
+  "data_entrada": "2026-12-21",
+  "data_saida": "2026-12-26",
+  "valor_diaria": "350.00",
+  "status": "reservada"
+}
+```
+
+### 6. Excluir Reserva (`DELETE /api/reservas/2/`)
+* **Resposta (`204 No Content`):** *(Sem corpo de resposta)*
+
+### 7. Realizar Check-in (`POST /api/reservas/1/check_in/`)
+* **Corpo da Requisição:** *(Vazio)*
+* **Resposta de Sucesso (`200 OK`):**
+```json
+{
+  "mensagem": "Check-in realizado com sucesso!"
+}
+```
+* **Resposta de Erro (`400 Bad Request` - quando status não é `reservada`):**
+```json
+{
+  "erro": "Não é possível realizar o check-in desta reserva."
+}
+```
+
+### 8. Resumo das Reservas (`GET /api/reservas/resumo/`)
+* **Resposta (`200 OK`):**
+```json
+{
+  "total": 5,
+  "reservadas": 2,
+  "hospedados": 1,
+  "finalizadas": 1,
+  "canceladas": 1
+}
+```
+
+---
+
+## Validações e Tratamento de Erros
+* **Data inválida (`400 Bad Request`):** Se `data_saida` for anterior ou igual à `data_entrada`:
+  ```json
+  {
+    "data_saida": [
+      "A data de saída deve ser posterior à data de entrada."
+    ]
+  }
+  ```
+* **Diária inválida (`400 Bad Request`):** Se `valor_diaria` for menor ou igual a zero:
+  ```json
+  {
+    "valor_diaria": [
+      "O valor da diária deve ser maior que zero."
+    ]
+  }
+  ```
+* **Recurso não encontrado (`404 Not Found`):** Ao consultar, atualizar, excluir ou fazer check-in de um `id` inexistente.
+* **Método não permitido (`405 Method Not Allowed`):** Ao tentar `DELETE` na rota de listagem `/api/reservas/` ou `GET` na rota `/api/reservas/{id}/check_in/`.
+
+---
+
+## Testes e Coleção de Requisições
+* **Testes Automatizados:** O projeto conta com 30 testes unitários e de integração cobrindo CRUD, validações, filtros, check-in e status codes (100% aprovados). Para executar:
+  ```bash
+  python manage.py test reservas -v 2
+  ```
+* **Relatório e Coleção Postman:** Os detalhes completos da bateria de testes estão disponíveis em `RELATORIO_TESTES.md` e a coleção pronta para importação no Postman está salva na raiz do repositório como `Hotel_API.postman_collection.json`.
