@@ -1,9 +1,10 @@
 from rest_framework.decorators import api_view, action
-from rest_framework import viewsets
 from rest_framework.response import Response
+from .serializers import ReservaSerializer
+from django.db.models import Count, Q
+from rest_framework import viewsets
 from rest_framework import status
 from .models import Reserva
-from .serializers import ReservaSerializer
 
 # Responsável pelas operações CRUD das reservas.
 class ReservaViewSet(viewsets.ModelViewSet):
@@ -47,12 +48,12 @@ class ReservaViewSet(viewsets.ModelViewSet):
 # Responsável por apresentar o resumo das reservas.
 @api_view(['GET'])
 def resumo_reservas(request):
-    resumo = {
-        'total': Reserva.objects.count(),
-        'reservadas': Reserva.objects.filter(status='reservada').count(),
-        'hospedados': Reserva.objects.filter(status='hospedado').count(),
-        'finalizadas': Reserva.objects.filter(status='finalizada').count(),
-        'canceladas': Reserva.objects.filter(status='cancelada').count(),
-    }
+    resumo = Reserva.objects.aggregate(
+        total=Count('id'),
+        reservadas=Count('id', filter=Q(status='reservada')),
+        hospedados=Count('id', filter=Q(status='hospedado')),
+        finalizadas=Count('id', filter=Q(status='finalizada')),
+        canceladas=Count('id', filter=Q(status='cancelada')),
+    )
 
     return Response(resumo)
