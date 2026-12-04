@@ -1,6 +1,5 @@
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, action
 from rest_framework import viewsets
-from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import status
 from .models import Reserva
@@ -15,11 +14,11 @@ class ReservaViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = Reserva.objects.all()
 
-        status = self.request.query_params.get('status')
+        status_filtro = self.request.query_params.get('status')
         data_entrada = self.request.query_params.get('data_entrada')
 
-        if status:
-            queryset = queryset.filter(status=status)
+        if status_filtro:
+            queryset = queryset.filter(status=status_filtro)
 
         if data_entrada:
             queryset = queryset.filter(data_entrada=data_entrada)
@@ -28,7 +27,7 @@ class ReservaViewSet(viewsets.ModelViewSet):
 
     # Ação personalizada para realizar o check-in de uma reserva.
     @action(detail=True, methods=['post'])
-    def check_in (self, request, pk=None):
+    def check_in(self, request, pk=None):
         reserva = self.get_object()
 
         if reserva.status != 'reservada':
