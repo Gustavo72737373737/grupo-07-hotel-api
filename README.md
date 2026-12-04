@@ -20,7 +20,7 @@ API REST desenvolvida em Python com Django e Django REST Framework (DRF) para co
 
 1. **Clone o repositório:**
    ```bash
-   git clone https://github.com
+   git clone https://github.com/Gustavo72737373737/grupo-07-hotel-api.git
    cd grupo-07-hotel-api
    ```
 
@@ -30,10 +30,10 @@ API REST desenvolvida em Python com Django e Django REST Framework (DRF) para co
      python -m venv venv
      source venv/bin/activate
      ```
-   * **Windows:**
-     ```bash
+   * **Windows (PowerShell):**
+     ```powershell
      python -m venv venv
-     venv\Scripts\activate
+     .\venv\Scripts\Activate.ps1
      ```
 
 3. **Instale as dependências:**
@@ -46,11 +46,18 @@ API REST desenvolvida em Python com Django e Django REST Framework (DRF) para co
    python manage.py migrate
    ```
 
-5. **Inicie o servidor de desenvolvimento:**
+5. **Crie um superusuário local para acessar o Django Admin:**
+   ```bash
+   python manage.py createsuperuser
+   ```
+   Faça este passo se quiser acessar o Admin. Digite a senha quando o comando pedir.
+
+6. **Inicie o servidor de desenvolvimento:**
    ```bash
    python manage.py runserver
    ```
-   A API ficará disponível em `http://127.0.0`.
+   A API de reservas ficará disponível em `http://127.0.0.1:8000/api/reservas/`.
+   Para acessar o Django Admin, abra `http://127.0.0.1:8000/admin/` e entre com o superusuário local. No painel, clique em **Reservas** para abrir a listagem.
 
 ## Estrutura do Modelo (Reserva)
 
