@@ -1,4 +1,6 @@
 from rest_framework.decorators import api_view, action
+from rest_framework.exceptions import ValidationError
+from django.utils.dateparse import parse_date
 from rest_framework.response import Response
 from .serializers import ReservaSerializer
 from django.db.models import Count, Q
@@ -22,7 +24,14 @@ class ReservaViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(status=status_filtro)
 
         if data_entrada:
-            queryset = queryset.filter(data_entrada=data_entrada)
+            data_validada = parse_date(data_entrada)
+
+            if data_validada is None:
+                raise ValidationError({
+                    'data_entrada': 'Informe uma data válida no formato YYYY-MM-DD.'
+                })
+
+            queryset = queryset.filter(data_entrada=data_validada)
 
         return queryset
 
@@ -31,13 +40,13 @@ class ReservaViewSet(viewsets.ModelViewSet):
     def check_in(self, request, pk=None):
         reserva = self.get_object()
 
-        if reserva.status != 'reservada':
+        if reserva.status != Reserva.Status.RESERVADA:
             return Response (
                 {'erro': 'Não é possível realizar o check-in desta reserva.'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        reserva.status = 'hospedado'
+        reserva.status = Reserva.Status.HOSPEDADO
         reserva.save()
 
         return Response(
