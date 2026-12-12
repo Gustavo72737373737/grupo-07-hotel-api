@@ -163,3 +163,18 @@ Todas as rotas abaixo estão disponíveis sob o prefixo `/api/` (ex.: `http://12
 ### Regras de Integridade e Validações da API
 * **Bloqueio de Exclusão (`HTTP 409 Conflict`):** Ao tentar excluir (`DELETE`) um `Quarto`, `Hospede` ou `Reserva` que possua registros filhos vinculados, a API captura o `ProtectedError` do banco e retorna `409 Conflict` com mensagem explicativa.
 * **Validações de Reserva:** Exige `data_saida` posterior à `data_entrada` e `valor_diaria` maior que zero (`HTTP 400 Bad Request` em caso de erro).
+---
+
+## Evidências do Banco de Dados (DBeaver)
+
+### Diagrama ER Gerado pelo MySQL no DBeaver
+![Diagrama ER no DBeaver](docs/IMG-20261211-WA0041.jpg)
+
+### Estrutura e Chaves da Tabela `reservas_reserva` no MySQL
+![Colunas e Chaves no DBeaver](docs/IMG-20261211-WA0040.jpg)
+
+---
+
+## Testes Automatizados e Coleção Postman
+* **Relatório de Testes:** Consulte os cenários testados e as evidências de execução em [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
+* **Coleção Postman:** Importe o arquivo [`Hotel_API.postman_collection.json`](Hotel_API.postman_collection.json) para testar todos os endpoints da API.
