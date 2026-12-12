@@ -4,15 +4,15 @@
 API REST desenvolvida em Python com Django e Django REST Framework (DRF) para controlar as operações de um hotel pequeno. Na Entrega 2, o sistema evoluiu para utilizar banco de dados **MySQL 8.0 em Docker** e passou a gerenciar cadastros próprios de **Quartos**, **Hóspedes** e **Pagamentos**, todos integrados ao controle de **Reservas** com regras de integridade referencial.
 
 ## Integrantes do Grupo 07
-* [Gustavo Macedo] - Líder / Integrador
-* [Lian Renata] - Modelagem
-* [Paulo Benicio R Lima Junior] - API
-* [Luis Felipe] - Qualidade e Testes
-* [Allan Roberto] - Documentação
+* Gustavo Macedo - Líder / Integrador
+* Lian Renata - Modelagem
+* Paulo Benicio R Lima Junior - API
+* Luis Felipe - Qualidade e Testes
+* Allan Roberto - Documentação
 
 ## Tecnologias Utilizadas
 * Python 3
-* Django 5.2.20
+* Django 6.1.3
 * Django REST Framework 3.18.3
 * MySQL 8.0 (executado via Docker e Docker Compose)
 * `mysqlclient` e `python-dotenv`
@@ -21,7 +21,7 @@ API REST desenvolvida em Python com Django e Django REST Framework (DRF) para co
 
 1. **Clone o repositório:**
    ```bash
-   git clone https://github.com
+   git clone https://github.com/Gustavo72737373737/grupo-07-hotel-api.git
    cd grupo-07-hotel-api
    ```
 
@@ -74,8 +74,8 @@ API REST desenvolvida em Python com Django e Django REST Framework (DRF) para co
    python manage.py runserver
    ```
    
-  * A API ficará disponível em `http://127.0.0`.
-    O painel Django Admin ficará disponível em `http://127.0.0`.
+  * A API ficará disponível em `http://127.0.0.1:8000/api/`.
+    O painel Django Admin ficará disponível em `http://127.0.0.1:8000/admin/`.
    ---
 
 ## Modelagem do Banco de Dados
@@ -137,7 +137,7 @@ erDiagram
 
 ## Endpoints da API REST
 
-Todas as rotas abaixo estão disponíveis sob o prefixo `/api/` (ex.: `http://127.0.0`).
+Todas as rotas abaixo estão disponíveis sob o prefixo `/api/` (ex.: `http://127.0.0.1:8000/api/`).
 
 ### Tabela Geral de Endpoints
 
