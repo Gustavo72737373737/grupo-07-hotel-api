@@ -1,16 +1,16 @@
+from .models import Reserva, Hospede, Quarto, Pagamento
 from rest_framework import serializers
-from .models import Reserva
 
+#Responsável por converter os dados das reservas
+#e validar as informações recebidas pela API.
 class ReservaSerializer(serializers.ModelSerializer):
-    #Responsável por converter os dados das reservas
-    #e validar as informações recebidas pela API.
 
     class Meta:
         model = Reserva
         fields = [
             "id",
-            "hospede_nome",
-            "numero_quarto",
+            "hospede",
+            "quarto",
             "data_entrada",
             "data_saida",
             "valor_diaria",
@@ -44,3 +44,43 @@ class ReservaSerializer(serializers.ModelSerializer):
                 "O valor da diária deve ser maior que zero."
             )
         return value
+
+class HospedeSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Hospede
+        fields = [
+            "id",
+            "nome",
+            "documento",
+            "telefone",
+            "email",
+        ]
+        read_only_fields = ["id"]
+
+class QuartoSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Quarto
+        fields = [
+            "id",
+            "numero",
+            "tipo",
+            "capacidade",
+            "diaria_base",
+        ]
+        read_only_fields = ["id"]
+
+class PagamentoSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Pagamento
+        fields = [
+            "id",
+            "reserva",
+            "valor",
+            "forma",
+            "data_pagamento",
+            "status",
+        ]
+        read_only_fields = ["id"]

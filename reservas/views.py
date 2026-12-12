@@ -1,15 +1,34 @@
+from .serializers import (ReservaSerializer, HospedeSerializer, QuartoSerializer, PagamentoSerializer,)
+from .models import Reserva, Hospede, Quarto, Pagamento
 from rest_framework.decorators import api_view, action
 from rest_framework.exceptions import ValidationError
+from django.db.models.deletion import ProtectedError
 from django.utils.dateparse import parse_date
 from rest_framework.response import Response
-from .serializers import ReservaSerializer
 from django.db.models import Count, Q
 from rest_framework import viewsets
 from rest_framework import status
-from .models import Reserva
+
+# Reutiliza o tratamento de exclusões protegidas.
+class ProtectedDeleteMixin:
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+
+        try:
+            self.perform_destroy(instance)
+        except ProtectedError:
+            return Response(
+                {
+                    "erro": "Não é possível excluir este registro porque existem registros vinculados."
+                },
+                status=status.HTTP_409_CONFLICT
+            )
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 # Responsável pelas operações CRUD das reservas.
-class ReservaViewSet(viewsets.ModelViewSet):
+class ReservaViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
     queryset = Reserva.objects.all()
     serializer_class = ReservaSerializer
 
@@ -53,6 +72,22 @@ class ReservaViewSet(viewsets.ModelViewSet):
             {'mensagem': 'Check-in realizado com sucesso!'},
             status=status.HTTP_200_OK
         )
+
+# Responsável pelas operações CRUD dos hóspedes.
+class HospedeViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
+    queryset = Hospede.objects.all()
+    serializer_class = HospedeSerializer
+
+# Responsável pelas operações CRUD dos quartos.
+class QuartoViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
+    queryset = Quarto.objects.all()
+    serializer_class = QuartoSerializer
+
+# Responsável pelas operações CRUD dos pagamentos.
+class PagamentoViewSet(viewsets.ModelViewSet):
+    queryset = Pagamento.objects.all()
+    serializer_class = PagamentoSerializer
+
 
 # Responsável por apresentar o resumo das reservas.
 @api_view(['GET'])
