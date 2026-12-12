@@ -132,3 +132,34 @@ erDiagram
 | **`Hospede`** | `id`, `nome`, `documento` (`unique`), `telefone`, `email` | Entidade pai de `Reserva` (`1:N`) | — |
 | **`Reserva`** | `id`, `hospede` (FK), `quarto` (FK), `data_entrada`, `data_saida`, `valor_diaria`, `status` | Pertence a `Hospede` e `Quarto` (`N:1`); pai de `Pagamento` (`1:N`) | `PROTECT` em `hospede` e `quarto` para impedir a exclusão de um hóspede ou quarto que possua reservas vinculadas no histórico |
 | **`Pagamento`** | `id`, `reserva` (FK), `valor`, `forma` (`dinheiro`, `cartao`, `pix`), `data_pagamento`, `status` (`pendente`, `pago`, `estornado`) | Pertence a `Reserva` (`N:1`) | `PROTECT` em `reserva` para evitar que uma reserva com pagamentos registrados seja apagada acidentalmente |
+
+---
+
+## Endpoints da API REST
+
+Todas as rotas abaixo estão disponíveis sob o prefixo `/api/` (ex.: `http://127.0.0`).
+
+### Tabela Geral de Endpoints
+
+| Recurso | Método | Rota | Descrição |
+| :--- | :--- | :--- | :--- |
+| **Quartos** | `GET` / `POST` | `/api/quartos/` | Lista todos os quartos ou cadastra um novo quarto (`numero` único) |
+| **Quartos** | `GET` / `PUT` / `PATCH` / `DELETE` | `/api/quartos/{id}/` | Consulta, atualiza ou exclui um quarto específico |
+| **Hóspedes** | `GET` / `POST` | `/api/hospedes/` | Lista todos os hóspedes ou cadastra um novo hóspede (`documento` único) |
+| **Hóspedes** | `GET` / `PUT` / `PATCH` / `DELETE` | `/api/hospedes/{id}/` | Consulta, atualiza ou exclui um hóspede específico |
+| **Reservas** | `GET` / `POST` | `/api/reservas/` | Lista reservas (com suporte a filtros) ou cria uma nova reserva |
+| **Reservas** | `GET` / `PUT` / `PATCH` / `DELETE` | `/api/reservas/{id}/` | Consulta, atualiza ou exclui uma reserva específica |
+| **Reservas (Check-in)** | `POST` | `/api/reservas/{id}/check_in/` | Ação personalizada que altera o status de `reservada` para `hospedado` |
+| **Reservas (Resumo)** | `GET` | `/api/reservas/resumo/` | Retorna a contagem total de reservas agrupada por status |
+| **Pagamentos** | `GET` / `POST` | `/api/pagamentos/` | Lista todos os pagamentos ou registra um pagamento vinculado a uma reserva |
+| **Pagamentos** | `GET` / `PUT` / `PATCH` / `DELETE` | `/api/pagamentos/{id}/` | Consulta, atualiza ou exclui um pagamento específico |
+
+### Filtros Disponíveis em `/api/reservas/`
+* `?status=reservada` — Filtra por status (`reservada`, `hospedado`, `finalizada`, `cancelada`).
+* `?data_entrada=YYYY-MM-DD` — Filtra pela data de entrada exata.
+* `?hospede=1` — Filtra todas as reservas vinculadas ao ID do hóspede.
+* `?quarto=1` — Filtra todas as reservas vinculadas ao ID do quarto.
+
+### Regras de Integridade e Validações da API
+* **Bloqueio de Exclusão (`HTTP 409 Conflict`):** Ao tentar excluir (`DELETE`) um `Quarto`, `Hospede` ou `Reserva` que possua registros filhos vinculados, a API captura o `ProtectedError` do banco e retorna `409 Conflict` com mensagem explicativa.
+* **Validações de Reserva:** Exige `data_saida` posterior à `data_entrada` e `valor_diaria` maior que zero (`HTTP 400 Bad Request` em caso de erro).
