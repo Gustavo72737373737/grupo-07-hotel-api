@@ -38,6 +38,9 @@ class ReservaViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
 
         status_filtro = self.request.query_params.get('status')
         data_entrada = self.request.query_params.get('data_entrada')
+        hospede_id = self.request.query_params.get('hospede')
+        quarto_id = self.request.query_params.get('quarto')
+        
 
         if status_filtro:
             queryset = queryset.filter(status=status_filtro)
@@ -51,6 +54,14 @@ class ReservaViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
                 })
 
             queryset = queryset.filter(data_entrada=data_validada)
+
+        
+        if hospede_id:
+            queryset = queryset.filter(hospede_id=hospede_id)
+
+        if quarto_id:
+            queryset = queryset.filter(quarto_id=quarto_id)
+
 
         return queryset
 
@@ -101,3 +112,7 @@ def resumo_reservas(request):
     )
 
     return Response(resumo)
+
+
+    
+
