@@ -1,7 +1,7 @@
 
 from django.urls import reverse
 from rest_framework.test import APITestCase
-from .models import Reserva, Hospede, Quarto
+from .models import Reserva, Hospede, Quarto, Pagamento
 
 
 class ReservaAPITest(APITestCase):
@@ -307,3 +307,77 @@ class ReservaAPITest(APITestCase):
 
     def test_30_get_checkin(self):
         self.assertEqual(self.client.get(self.checkin).status_code, 405)
+
+
+class RecursosAPITest(APITestCase):
+
+    def setUp(self):
+        # Cadastro de hospede
+        self.hospede = Hospede.objects.create(
+            nome='Carlos Souza',
+            documento='33333333333',
+            telefone='98999999999',
+            email='carlos@email.com'
+        )
+
+        # Cadastro de quarto
+        self.quarto = Quarto.objects.create(
+            numero='301',
+            tipo='suite',
+            capacidade=2,
+            diaria_base='250.00'
+        )
+
+        # Reserva para testes de pagamento
+        self.reserva = Reserva.objects.create(
+            hospede=self.hospede,
+            quarto=self.quarto,
+            data_entrada='2026-12-12',
+            data_saida='2026-12-15',
+            valor_diaria='250.00',
+            status='reservada'
+        )
+
+            # TESTES DA API DE HOSPEDES
+
+    def test_31_listar_hospedes(self):
+        url = reverse('hospede-list')
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_32_criar_hospede(self):
+        dados = {
+            'nome': 'Ana Costa',
+            'documento': '44444444444',
+            'telefone': '98977777777',
+            'email': 'ana@email.com'
+        }
+
+        response = self.client.post(
+            reverse('hospede-list'),
+            dados,
+            format='json'
+        )
+
+        self.assertEqual(response.status_code, 201)
+
+    def test_33_atualizar_hospede(self):
+        url = reverse('hospede-detail', args=[self.hospede.pk])
+
+        dados = {'telefone': '98966666666'}
+
+        response = self.client.patch(
+            url,
+            dados,
+            format='json'
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_34_excluir_hospede_vinculado(self):
+        url = reverse('hospede-detail', args=[self.hospede.pk])
+
+        response = self.client.delete(url)
+
+        self.assertEqual(response.status_code, 409)
