@@ -381,3 +381,22 @@ class RecursosAPITest(APITestCase):
         response = self.client.delete(url)
 
         self.assertEqual(response.status_code, 409)
+
+
+    def test_35_listar_hospedes(self):
+        response = self.client.get(reverse('hospede-list'))
+
+        self.assertEqual(response.status_code, 200)
+
+        hospedes = response.data
+
+        if isinstance(hospedes, dict) and 'results' in hospedes:
+            hospedes = hospedes['results']
+
+        nomes = [hospede['nome'] for hospede in hospedes]
+
+        self.assertIn('Carlos Souza', nomes)
+
+
+
+
