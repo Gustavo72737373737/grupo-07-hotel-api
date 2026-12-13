@@ -96,8 +96,22 @@ class QuartoViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
 
 # Responsável pelas operações CRUD dos pagamentos.
 class PagamentoViewSet(viewsets.ModelViewSet):
-    queryset = Pagamento.objects.all()
     serializer_class = PagamentoSerializer
+
+    def get_queryset(self):
+        queryset = Pagamento.objects.all()
+
+        reserva_id = self.request.query_params.get('reserva')
+
+        if reserva_id:
+            if not reserva_id.isdigit() or int(reserva_id) <= 0:
+                raise ValidationError({
+                    'erro': 'Informe um ID de reserva válido.'
+                })
+
+            queryset = queryset.filter(reserva_id=reserva_id)
+
+        return queryset
 
 
 # Responsável por apresentar o resumo das reservas.
